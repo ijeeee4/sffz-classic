@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFFZ — SFORZANDO STREETWEAR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a08;
+    --parchment: #f0ead6;
+    --cream: #faf7ef;
+    --accent: #c8102e;
+    --gold: #b8972a;
+    --staff: rgba(10,10,8,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 20px; height: 20px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, border-color 0.2s;
+    mix-blend-mode: multiply;
+  }
+  .cursor-dot {
+    position: fixed;
+    width: 4px; height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.05s;
+  }
+
+  /* Musical staff background */
+  .staff-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+  .staff-bg svg { width: 100%; height: 100%; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 48px;
+    mix-blend-mode: multiply;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    position: relative;
+  }
+  .nav-logo span {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .nav-logo::after {
+    content: 'sforzando';
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    font-size: 8px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 48px;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(80px, 14vw, 180px);
+    line-height: 0.88;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s forwards;
+  }
+
+  .hero-title .line2 {
+    font-style: italic;
+    color: var(--accent);
+    display: block;
+    margin-left: clamp(40px, 8vw, 120px);
+  }
+
+  .hero-subtitle {
+    margin-top: 48px;
+    max-width: 420px;
+    font-size: 11px;
+    line-height: 2;
+    letter-spacing: 0.08em;
+    color: rgba(10,10,8,0.6);
+    opacity: 0;
+    animation: fadeUp 0.9s 0.8s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 56px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.9s 1s forwards;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    padding: 16px 40px;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.3s;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    transition: transform 0.35s ease;
+  }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-ghost {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 2px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Big notation symbol */
+  .hero-notation {
+    position: absolute;
+    right: -2%;
+    bottom: -5%;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(300px, 40vw, 560px);
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(10,10,8,0.07);
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+    animation: fadeIn 1.5s 0.2s forwards;
+    opacity: 0;
+  }
+
+  /* Dynamic marking badge */
+  .dynamic-badge {
+    position: absolute;
+    top: 120px;
+    right: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    opacity: 0;
+    animation: fadeIn 1s 1.2s forwards;
+  }
+  .dynamic-badge .mark {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .dynamic-badge .mark-sub {
+    font-size: 7px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* COLLECTION SECTION */
+  .section-collection {
+    position: relative;
+    z-index: 1;
+    padding: 160px 48px;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 80px;
+  }
+  .section-label span {
+    font-size: 8px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .collection-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2px;
+  }
+
+  .product-card {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    background: var(--parchment);
+    cursor: none;
+  }
+
+  .product-card:nth-child(2) { margin-top: 80px; }
+  .product-card:nth-child(3) { margin-top: -60px; }
+
+  .product-visual {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.6s ease;
+  }
+  .product-card:hover .product-visual { transform: scale(1.03); }
+
+  /* SVG garment illustrations */
+  .garment-svg {
+    width: 65%;
+    height: 65%;
+    transition: transform 0.4s ease;
+  }
+  .product-card:hover .garment-svg { transform: scale(1.05) rotate(-1deg); }
+
+  .product-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 32px 24px 24px;
+    background: linear-gradient(to top, rgba(10,10,8,0.85) 0%, transparent 100%);
+    transform: translateY(8px);
+    opacity: 0;
+    transition: all 0.4s ease;
+  }
+  .product-card:hover .product-overlay { opacity: 1; transform: translateY(0); }
+
+  .product-info {
+    padding: 20px 4px 0;
+  }
+  .product-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .product-notation {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-top: 4px;
+    font-style: italic;
+  }
+  .product-price {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    margin-top: 8px;
+    color: rgba(10,10,8,0.5);
+  }
+
+  .overlay-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: -0.01em;
+  }
+  .overlay-cta {
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  /* MANIFESTO */
+  .section-manifesto {
+    position: relative;
+    z-index: 1;
+    background: var(--ink);
+    padding: 160px 48px;
+    overflow: hidden;
+  }
+
+  .manifesto-staff {
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+  }
+
+  .manifesto-content {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .manifesto-overline {
+    font-size: 8px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .manifesto-overline::after {
+    content: '';
+    display: block;
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  .manifesto-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4.5vw, 56px);
+    line-height: 1.25;
+    color: var(--cream);
+    font-weight: 400;
+  }
+  .manifesto-text em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .manifesto-text strong {
+    font-weight: 900;
+  }
+
+  .manifesto-foot {
+    margin-top: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 40px;
+  }
+
+  .manifesto-dynamic {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 96px;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+    line-height: 1;
+  }
+
+  .manifesto-tag {
+    text-align: right;
+    color: rgba(255,255,255,0.3);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    line-height: 2;
+  }
+
+  /* LOOKBOOK STRIP */
+  .section-lookbook {
+    position: relative;
+    z-index: 1;
+    padding: 160px 0;
+    overflow: hidden;
+  }
+
+  .lookbook-header {
+    padding: 0 48px;
+    margin-bottom: 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .lookbook-strip {
+    display: flex;
+    gap: 2px;
+    width: max-content;
+    animation: scrollStrip 28s linear infinite;
+  }
+  .lookbook-strip:hover { animation-play-state: paused; }
+
+  @keyframes scrollStrip {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .strip-item {
+    width: 280px;
+    height: 380px;
+    background: var(--parchment);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    color: rgba(10,10,8,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .strip-item .strip-label {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: rgba(10,10,8,0.4);
+  }
+
+  /* Colored accent strips */
+  .strip-item.accent { background: var(--accent); color: rgba(255,255,255,0.15); }
+  .strip-item.dark { background: var(--ink); color: rgba(255,255,255,0.08); }
+  .strip-item.gold-bg { background: var(--gold); color: rgba(255,255,255,0.2); }
+  .strip-item.accent .strip-label,
+  .strip-item.dark .strip-label { color: rgba(255,255,255,0.3); }
+
+  /* CONCEPTS */
+  .section-concepts {
+    position: relative;
+    z-index: 1;
+    padding: 160px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 120px;
+    align-items: center;
+  }
+
+  .concept-text {}
+
+  .concept-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+  }
+  .concept-title span { font-style: italic; color: var(--accent); }
+
+  .concept-body {
+    font-size: 11px;
+    line-height: 2.2;
+    color: rgba(10,10,8,0.6);
+    margin-bottom: 48px;
+  }
+
+  .concept-marks {
+    display: flex;
+    gap: 32px;
+    margin-top: 40px;
+  }
+
+  .mark-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .mark-symbol {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .mark-label {
+    font-size: 7px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .mark-meaning {
+    font-size: 8px;
+    color: rgba(10,10,8,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  .concept-score {
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--parchment);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Score sheet visual */
+  .score-inner {
+    width: 80%;
+    padding: 32px;
+    background: var(--cream);
+    box-shadow: 0 20px 80px rgba(10,10,8,0.1);
+    position: relative;
+  }
+
+  .score-title-block {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .score-title-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+  }
+  .score-title-sub {
+    font-size: 7px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(10,10,8,0.4);
+    margin-top: 4px;
+  }
+
+  .staff-lines {
+    position: relative;
+    margin: 20px 0;
+  }
+  .staff-line {
+    height: 1px;
+    background: var(--ink);
+    margin: 10px 0;
+    opacity: 0.7;
+  }
+  .staff-notes {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 8px;
+  }
+  .staff-note {
+    font-size: 28px;
+    color: var(--ink);
+    line-height: 1;
+    position: relative;
+    bottom: var(--nb, 0px);
+  }
+
+  .score-dynamic {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+
+  .score-tempo {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: rgba(10,10,8,0.4);
+    margin-top: 4px;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    background: var(--ink);
+    padding: 80px 48px 48px;
+    color: var(--cream);
+  }
+
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 80px;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .footer-logo span { font-style: italic; color: var(--accent); }
+
+  .footer-tagline {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.3);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  .footer-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 48px;
+  }
+  .footer-links a {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: rgba(255,255,255,0.4);
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-copy {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.2);
+  }
+  .footer-notation {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 24px;
+    color: rgba(255,255,255,0.1);
+  }
+
+  /* Divider lines */
+  .score-divider {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 48px;
+    margin: 0 0 -80px;
+    position: relative;
+    z-index: 1;
+  }
+  .score-divider-line { flex: 1; height: 1px; background: rgba(10,10,8,0.1); }
+  .score-divider-mark {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(10,10,8,0.2);
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Mobile responsive */
+  @media (max-width: 768px) {
+    nav {
+      padding: 16px 24px;
+    }
+    
+    .nav-logo {
+      font-size: 20px;
+    }
+    
+    .nav-links {
+      gap: 24px;
+    }
+    
+    .hero {
+      padding: 0 24px;
+    }
+    
+    .collection-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .product-card:nth-child(2) { margin-top: 0; }
+    .product-card:nth-child(3) { margin-top: 0; }
+    
+    .section-concepts {
+      grid-template-columns: 1fr;
+      gap: 60px;
+    }
+    
+    .lookbook-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- Staff background -->
+<div class="staff-bg">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#0a0a08" stroke-width="0.5">
+      <line x1="0" y1="160" x2="1440" y2="160"/>
+      <line x1="0" y1="172" x2="1440" y2="172"/>
+      <line x1="0" y1="184" x2="1440" y2="184"/>
+      <line x1="0" y1="196" x2="1440" y2="196"/>
+      <line x1="0" y1="208" x2="1440" y2="208"/>
+      <line x1="0" y1="380" x2="1440" y2="380"/>
+      <line x1="0" y1="392" x2="1440" y2="392"/>
+      <line x1="0" y1="404" x2="1440" y2="404"/>
+      <line x1="0" y1="416" x2="1440" y2="416"/>
+      <line x1="0" y1="428" x2="1440" y2="428"/>
+      <line x1="0" y1="600" x2="1440" y2="600"/>
+      <line x1="0" y1="612" x2="1440" y2="612"/>
+      <line x1="0" y1="624" x2="1440" y2="624"/>
+      <line x1="0" y1="636" x2="1440" y2="636"/>
+      <line x1="0" y1="648" x2="1440" y2="648"/>
+      <line x1="0" y1="800" x2="1440" y2="800"/>
+      <line x1="0" y1="812" x2="1440" y2="812"/>
+      <line x1="0" y1="824" x2="1440" y2="824"/>
+      <line x1="0" y1="836" x2="1440" y2="836"/>
+      <line x1="0" y1="848" x2="1440" y2="848"/>
+    </g>
+  </svg>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">s<span>ff</span>z</div>
+  <ul class="nav-links">
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#lookbook">Lookbook</a></li>
+    <li><a href="#manifesto">Manifesto</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">SS26 — Fortissimo Drop</p>
+  <h1 class="hero-title">
+    PLAY<br>
+    <span class="line2">LOUD.</span>
+  </h1>
+  <p class="hero-subtitle">
+    クラシックの音符が街を歩く。<br>
+    Notation meets the block. Conductor meets the corner.
+    Sforzando — sudden force — is all we know.
+  </p>
+  <div class="hero-cta">
+    <a href="#collection" class="btn-primary"><span>Shop the Drop</span></a>
+    <a href="#lookbook" class="btn-ghost">View Lookbook</a>
+  </div>
+
+  <div class="dynamic-badge">
+    <span class="mark">sfz</span>
+    <span class="mark-sub">sforzando · 突然の強調</span>
+  </div>
+
+  <div class="hero-notation">𝄞</div>
+</section>
+
+<!-- COLLECTION -->
+<section class="section-collection" id="collection">
+  <div class="section-label reveal">
+    <span>SS26 Collection</span>
+  </div>
+
+  <div class="collection-grid">
+
+    <!-- Card 1: Hoodie -->
+    <div class="product-card reveal">
+      <div class="product-visual">
+        <svg class="garment-svg" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Hoodie shape -->
+          <path d="M60 40 C60 40 50 45 30 60 L10 90 L30 95 L35 75 L35 180 L165 180 L165 75 L170 95 L190 90 L170 60 C150 45 140 40 140 40 L125 35 C122 50 110 58 100 58 C90 58 78 50 75 35 Z" fill="#1a1a18" stroke="none"/>
+          <!-- Hood -->
+          <path d="M75 35 C75 35 80 20 100 18 C120 20 125 35 125 35" fill="#1a1a18" stroke="none"/>
+          <path d="M85 35 C88 28 100 24 100 24 C100 24 112 28 115 35" fill="none" stroke="#c8102e" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <!-- Score notation on chest -->
+          <g transform="translate(55, 90) scale(0.45)">
+            <line x1="0" y1="20" x2="200" y2="20" stroke="#faf7ef" stroke-width="1.5" opacity="0.6"/>
+            <line x1="0" y1="32" x2="200" y2="32" stroke="#faf7ef" stroke-width="1.5" opacity="0.6"/>
+            <line x1="0" y1="44" x2="200" y2="44" stroke="#faf7ef" stroke-width="1.5" opacity="0.6"/>
+            <line x1="0" y1="56" x2="200" y2="56" stroke="#faf7ef" stroke-width="1.5" opacity="0.6"/>
+            <line x1="0" y1="68" x2="200" y2="68" stroke="#faf7ef" stroke-width="1.5" opacity="0.6"/>
+            <text x="8" y="60" font-family="serif" font-size="52" fill="#faf7ef" opacity="0.5" font-style="italic">𝄞</text>
+            <text x="60" y="62" font-family="serif" font-style="italic" font-size="24" fill="#c8102e" opacity="0.9">sffz</text>
+          </g>
+          <!-- Pocket -->
+          <rect x="75" y="130" width="50" height="30" rx="2" fill="none" stroke="#faf7ef" stroke-width="1" opacity="0.2"/>
+          <!-- Ribbing at bottom -->
+          <line x1="35" y1="170" x2="165" y2="170" stroke="#faf7ef" stroke-width="0.5" opacity="0.2"/>
+          <line x1="35" y1="174" x2="165" y2="174" stroke="#faf7ef" stroke-width="0.5" opacity="0.2"/>
+          <line x1="35" y1="178" x2="165" y2="178" stroke="#faf7ef" stroke-width="0.5" opacity="0.2"/>
+        </svg>
+        <div class="product-overlay">
+          <div class="overlay-name">Conductor Hoodie</div>
+          <div class="overlay-cta">→ Quick Add</div>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Conductor Hoodie</div>
+        <div class="product-notation">forte · col legno wash · heavyweight</div>
+        <div class="product-price">¥ 28,000</div>
+      </div>
+    </div>
+
+    <!-- Card 2: Tee -->
+    <div class="product-card reveal">
+      <div class="product-visual">
+        <svg class="garment-svg" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- T-shirt shape - cream/parchment color -->
+          <path d="M65 40 L30 60 L10 55 L20 85 L45 78 L45 185 L155 185 L155 78 L180 85 L190 55 L170 60 L135 40 L120 35 C118 46 110 54 100 54 C90 54 82 46 80 35 Z" fill="#f0ead6" stroke="none"/>
+          <!-- Graphic: music notation -->
+          <g transform="translate(48, 75)">
+            <!-- Staff lines -->
+            <line x1="0" y1="25" x2="104" y2="25" stroke="#0a0a08" stroke-width="0.8" opacity="0.4"/>
+            <line x1="0" y1="33" x2="104" y2="33" stroke="#0a0a08" stroke-width="0.8" opacity="0.4"/>
+            <line x1="0" y1="41" x2="104" y2="41" stroke="#0a0a08" stroke-width="0.8" opacity="0.4"/>
+            <line x1="0" y1="49" x2="104" y2="49" stroke="#0a0a08" stroke-width="0.8" opacity="0.4"/>
+            <line x1="0" y1="57" x2="104" y2="57" stroke="#0a0a08" stroke-width="0.8" opacity="0.4"/>
+            <!-- Clef -->
+            <text x="2" y="55" font-family="serif" font-size="38" fill="#0a0a08" opacity="0.35" font-style="italic">𝄞</text>
+            <!-- Big dynamic marking -->
+            <text x="28" y="55" font-family="serif" font-style="italic" font-size="34" fill="#c8102e" font-weight="bold">sffz</text>
+          </g>
+          <!-- Brand text below graphic -->
+          <text x="100" y="155" text-anchor="middle" font-family="'Space Mono', monospace" font-size="6" fill="#0a0a08" letter-spacing="3" opacity="0.4">SFORZANDO STREETWEAR</text>
+          <!-- Collar -->
+          <path d="M80 35 C85 48 95 52 100 52 C105 52 115 48 120 35" fill="none" stroke="#0a0a08" stroke-width="0.8" opacity="0.3"/>
+        </svg>
+        <div class="product-overlay">
+          <div class="overlay-name">Staff Line Tee</div>
+          <div class="overlay-cta">→ Quick Add</div>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Staff Line Tee</div>
+        <div class="product-notation">piano · 5-line print · 210gsm</div>
+        <div class="product-price">¥ 12,000</div>
+      </div>
+    </div>
+
+    <!-- Card 3: Coach jacket -->
+    <div class="product-card reveal">
+      <div class="product-visual" style="background: var(--ink);">
+        <svg class="garment-svg" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Coach jacket body -->
+          <path d="M60 50 L25 68 L10 65 L15 95 L40 88 L40 185 L160 185 L160 88 L185 95 L190 65 L175 68 L140 50 L128 45 C126 55 114 62 100 62 C86 62 74 55 72 45 Z" fill="#c8102e" stroke="none"/>
+          <!-- Collar -->
+          <path d="M72 45 L72 68 L100 75 L128 68 L128 45" fill="#faf7ef" stroke="none"/>
+          <!-- Center zip -->
+          <line x1="100" y1="75" x2="100" y2="185" stroke="#0a0a08" stroke-width="1.5" opacity="0.3"/>
+          <!-- Left chest: SFFZ -->
+          <g transform="translate(50, 88)">
+            <text font-family="serif" font-style="italic" font-size="18" fill="#faf7ef" font-weight="bold">sffz</text>
+          </g>
+          <!-- Back (hint): score notation -->
+          <g transform="translate(55, 120)" opacity="0.15">
+            <line x1="0" y1="0" x2="90" y2="0" stroke="#faf7ef" stroke-width="1"/>
+            <line x1="0" y1="8" x2="90" y2="8" stroke="#faf7ef" stroke-width="1"/>
+            <line x1="0" y1="16" x2="90" y2="16" stroke="#faf7ef" stroke-width="1"/>
+            <line x1="0" y1="24" x2="90" y2="24" stroke="#faf7ef" stroke-width="1"/>
+            <line x1="0" y1="32" x2="90" y2="32" stroke="#faf7ef" stroke-width="1"/>
+          </g>
+          <!-- Cuffs -->
+          <rect x="40" y="178" width="30" height="7" rx="0" fill="#0a0a08" opacity="0.4"/>
+          <rect x="130" y="178" width="30" height="7" rx="0" fill="#0a0a08" opacity="0.4"/>
+          <!-- Gold trim collar -->
+          <path d="M72 45 L72 68 L100 75 L128 68 L128 45" fill="none" stroke="#b8972a" stroke-width="1.5"/>
+        </svg>
+        <div class="product-overlay">
+          <div class="overlay-name">Forte Coach Jacket</div>
+          <div class="overlay-cta">→ Quick Add</div>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Forte Coach Jacket</div>
+        <div class="product-notation">fortissimo · satin shell · gold trim</div>
+        <div class="product-price">¥ 45,000</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="section-manifesto" id="manifesto">
+  <div class="manifesto-staff">
+    <svg width="100%" height="100%" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice">
+      <g stroke="#ffffff" stroke-width="0.5">
+        <line x1="0" y1="120" x2="1440" y2="120"/>
+        <line x1="0" y1="140" x2="1440" y2="140"/>
+        <line x1="0" y1="160" x2="1440" y2="160"/>
+        <line x1="0" y1="180" x2="1440" y2="180"/>
+        <line x1="0" y1="200" x2="1440" y2="200"/>
+        <line x1="0" y1="360" x2="1440" y2="360"/>
+        <line x1="0" y1="380" x2="1440" y2="380"/>
+        <line x1="0" y1="400" x2="1440" y2="400"/>
+        <line x1="0" y1="420" x2="1440" y2="420"/>
+        <line x1="0" y1="440" x2="1440" y2="440"/>
+      </g>
+    </svg>
+  </div>
+  <div class="manifesto-content reveal">
+    <div class="manifesto-overline">Our Manifesto</div>
+    <p class="manifesto-text">
+      Beethoven wore a coat that never fit.<br>
+      <em>We made him one that does.</em><br><br>
+      The score is the sketch. The street is the stage.<br>
+      <strong>Every garment is a movement.</strong>
+    </p>
+    <div class="manifesto-foot">
+      <div class="manifesto-dynamic">sffz</div>
+      <div class="manifesto-tag">
+        突然の力で。<br>
+        Sudden force.<br>
+        Est. MMXXVI
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOOKBOOK STRIP -->
+<section class="section-lookbook" id="lookbook">
+  <div class="lookbook-header">
+    <h2 class="section-title reveal">Look<em>book</em></h2>
+    <a href="#" class="btn-ghost reveal">View All →</a>
+  </div>
+
+  <div style="overflow:hidden;">
+    <div class="lookbook-strip">
+      <!-- 1st pass -->
+      <div class="strip-item">𝄞<div class="strip-label">Look 01 — Adagio</div></div>
+      <div class="strip-item accent">𝄢<div class="strip-label">Look 02 — Allegro</div></div>
+      <div class="strip-item">𝅘𝅥𝅮<div class="strip-label">Look 03 — Forte</div></div>
+      <div class="strip-item dark">𝄡<div class="strip-label">Look 04 — Presto</div></div>
+      <div class="strip-item gold-bg">𝄫<div class="strip-label">Look 05 — Vivace</div></div>
+      <div class="strip-item">𝄇<div class="strip-label">Look 06 — Coda</div></div>
+      <div class="strip-item accent">𝄐<div class="strip-label">Look 07 — Sffz</div></div>
+      <div class="strip-item">𝄞<div class="strip-label">Look 08 — Finale</div></div>
+      <!-- Duplicate for seamless loop -->
+      <div class="strip-item">𝄞<div class="strip-label">Look 01 — Adagio</div></div>
+      <div class="strip-item accent">𝄢<div class="strip-label">Look 02 — Allegro</div></div>
+      <div class="strip-item">𝅘𝅥𝅮<div class="strip-label">Look 03 — Forte</div></div>
+      <div class="strip-item dark">𝄡<div class="strip-label">Look 04 — Presto</div></div>
+      <div class="strip-item gold-bg">𝄫<div class="strip-label">Look 05 — Vivace</div></div>
+      <div class="strip-item">𝄇<div class="strip-label">Look 06 — Coda</div></div>
+      <div class="strip-item accent">𝄐<div class="strip-label">Look 07 — Sffz</div></div>
+      <div class="strip-item">𝄞<div class="strip-label">Look 08 — Finale</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER -->
+<div class="score-divider">
+  <div class="score-divider-line"></div>
+  <div class="score-divider-mark">𝄒 ⸻ sffz ⸻ 𝄓</div>
+  <div class="score-divider-line"></div>
+</div>
+
+<!-- CONCEPTS -->
+<section class="section-concepts" id="about">
+  <div class="concept-text">
+    <h2 class="concept-title reveal">
+      Dynamics<br>as <span>Design</span>
+    </h2>
+    <p class="concept-body reveal">
+      In classical music, dynamics tell you how loud to play.
+      In streetwear, how you wear it tells the world who you are.
+      SFFZ lives in the space between those two languages —
+      where the conductor's baton meets the spray can,
+      where Vivaldi meets Virgil.
+    </p>
+    <div class="concept-marks reveal">
+      <div class="mark-item">
+        <div class="mark-symbol">pp</div>
+        <div class="mark-label">Pianissimo</div>
+        <div class="mark-meaning">very soft</div>
+      </div>
+      <div class="mark-item">
+        <div class="mark-symbol">mf</div>
+        <div class="mark-label">Mezzo Forte</div>
+        <div class="mark-meaning">medium loud</div>
+      </div>
+      <div class="mark-item">
+        <div class="mark-symbol" style="color:var(--accent);">sffz</div>
+        <div class="mark-label">Sforzando</div>
+        <div class="mark-meaning">sudden force</div>
+      </div>
+      <div class="mark-item">
+        <div class="mark-symbol">ff</div>
+        <div class="mark-label">Fortissimo</div>
+        <div class="mark-meaning">very loud</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-score reveal">
+    <div class="score-inner">
+      <div class="score-title-block">
+        <div class="score-title-main">SFFZ</div>
+        <div class="score-title-sub">Sforzando Streetwear · SS26</div>
+      </div>
+      <div class="score-tempo">♩= 138 — Street Tempo</div>
+      <div class="staff-lines">
+        <div class="staff-line"></div>
+        <div class="staff-line"></div>
+        <div class="staff-line"></div>
+        <div class="staff-line"></div>
+        <div class="staff-line"></div>
+        <div class="staff-notes">
+          <span style="font-size:32px; color:var(--ink);">𝄞</span>
+          <span style="font-size:22px; font-family:serif; font-style:italic; color:var(--ink);">4<br style="line-height:0">4</span>
+          <span style="font-size:24px;">♩</span>
+          <span style="font-size:20px;">♪</span>
+          <span style="font-size:28px;">♩</span>
+          <span style="font-size:16px;">♫</span>
+          <span style="font-size:24px;">𝄽</span>
+          <span style="font-size:22px;">♩</span>
+        </div>
+      </div>
+      <div class="staff-lines">
+        <div class="staff-line"></div>
+        <div class="staff-line"></div>
+        <div class="staff-line"></div>
+        <div class="staff-line"></div>
+        <div class="staff-line"></div>
+      </div>
+      <div class="score-dynamic">sffz</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">s<span>ff</span>z</div>
+      <div class="footer-tagline">sforzando streetwear · tokyo</div>
+    </div>
+    <div class="footer-links">
+      <a href="#">Shop</a>
+      <a href="#">Instagram</a>
+      <a href="#lookbook">Lookbook</a>
+      <a href="#">Twitter/X</a>
+      <a href="#">Stockists</a>
+      <a href="#">Contact</a>
+      <a href="#about">About</a>
+      <a href="#">Sizing</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 SFFZ / SFORZANDO STREETWEAR. ALL RIGHTS RESERVED.</div>
+    <div class="footer-notation">𝄇</div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const cursorDot = document.getElementById('cursorDot');
+  let mx = 0, my = 0, cx = 0, cy = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursorDot.style.left = mx - 2 + 'px';
+    cursorDot.style.top = my - 2 + 'px';
+  });
+
+  function animateCursor() {
+    cx += (mx - cx) * 0.12;
+    cy += (my - cy) * 0.12;
+    cursor.style.left = cx - 10 + 'px';
+    cursor.style.top = cy - 10 + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // Hover effects
+  document.querySelectorAll('a, .product-card, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2)';
+      cursor.style.borderColor = 'var(--accent)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      cursor.style.borderColor = 'var(--ink)';
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
