@@ -1,0 +1,21 @@
+<svg viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .logo-text { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 900; }
+      .logo-main { fill: #0a0a08; }
+      .logo-accent { fill: #c8102e; font-style: italic; }
+    </style>
+  </defs>
+  
+  <!-- S -->
+  <text class="logo-text logo-main" x="8" y="60">s</text>
+  
+  <!-- ff (accent red) -->
+  <text class="logo-text logo-accent" x="48" y="60">ff</text>
+  
+  <!-- z -->
+  <text class="logo-text logo-main" x="130" y="60">z</text>
+  
+  <!-- Subtext: sforzando -->
+  <text x="20" y="72" font-family="'Space Mono', monospace" font-size="8" letter-spacing="0.3em" fill="#b8972a">SFORZANDO</text>
+</svg>
